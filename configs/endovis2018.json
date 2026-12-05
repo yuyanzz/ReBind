@@ -1,0 +1,70 @@
+{
+  "seed": 2026,
+  "model": {
+    "num_classes": 7,
+    "foundation_layers": [
+      4,
+      8,
+      12
+    ],
+    "mask_adapter_dim": 128,
+    "mask_evidence_dropout": 0.1,
+    "alignment_dim": 256,
+    "alignment_heads": 4,
+    "matcher_class_weight": 0.2,
+    "loss_mask_evidence": 0.5,
+    "loss_adaptation": 0.5,
+    "loss_feature_mixing": 0.1,
+    "loss_alignment": 0.5,
+    "loss_final_background": 1.0,
+    "loss_joint_foreground": 0.05,
+    "loss_attribution_complement": 0.1,
+    "loss_correction_restraint": 0.0,
+    "attribution_start_epoch": 8,
+    "attribution_full_epoch": 15,
+    "hard_negative_classes": 3,
+    "matched_hard_negatives": 1,
+    "unmatched_hard_negatives": 1,
+    "foreground_mass_threshold": 0.2,
+    "mask_confidence_threshold": 0.5,
+    "alignment_score_threshold": 0.2,
+    "positive_weight": 3.0,
+    "unmatched_start_epoch": 5,
+    "negative_focal_gamma": 4.0,
+    "positive_smoothing": 0.0,
+    "max_unmatched_per_image": 20,
+    "class_balance_beta": 0.999,
+    "class_weight_min": 0.5,
+    "class_weight_max": 5.0,
+    "negative_weight": 1.0,
+    "unmatched_negative_weight": 0.25,
+    "ranking_weight": 0.75,
+    "ranking_margin": 0.5
+  },
+  "data": {
+    "mask_type": "TypeSegmentation",
+    "image_size": [
+      512,
+      512
+    ]
+  },
+  "training": {
+    "epochs": 60,
+    "batch_size": 8,
+    "val_batch_size": 1,
+    "num_workers": 4,
+    "weight_decay": 0.05,
+    "ema_decay": 0.9995,
+    "ema_warmup": true,
+    "ema_attribution": true,
+    "learning_rates": {
+      "base": 0.0001,
+      "adapter": 0.0005,
+      "alignment": 5e-05,
+      "gain": 0.0001
+    },
+    "copy_paste": true,
+    "copy_paste_probability": 0.35,
+    "gradient_accumulation_steps": 1
+  }
+}
