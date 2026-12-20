@@ -17,3 +17,6 @@ __pycache__/
 *.safetensors
 *.part
 .env
+.venv-jittor/
+*.npz
+.ruff_cache/

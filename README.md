@@ -29,6 +29,7 @@
 
 ## 📢 News & Updates
 
+- ReBind now supports [Jittor (计图)](rebind_jittor/).
 - **AAAI 2027** · ReBind was accepted at AAAI 2027. The EndoVis2018 checkpoint is available for inference and evaluation. [Download weights](https://drive.google.com/file/d/10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy/view?usp=sharing)
 
 ---

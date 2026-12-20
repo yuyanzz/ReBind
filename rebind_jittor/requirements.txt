@@ -1,0 +1,4 @@
+numpy>=1.26,<2
+Pillow>=10
+scipy>=1.12
+jittor @ git+https://github.com/Jittor/jittor.git@7d2d4d3dd47607aea8d639d3e4d9ff5615679fc5
