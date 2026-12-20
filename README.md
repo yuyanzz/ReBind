@@ -7,6 +7,7 @@
   <a href="https://drive.google.com/file/d/10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy/view?usp=sharing"><img src="https://img.shields.io/badge/Google%20Drive-Checkpoint-4285F4" alt="Download checkpoint"></a>
   <img src="https://img.shields.io/badge/Python-3.12-blue" alt="Python 3.12">
   <img src="https://img.shields.io/badge/PyTorch-2.12-ee4c2c" alt="PyTorch 2.12">
+  <a href="rebind_jittor/"><img src="https://img.shields.io/badge/Jittor-2.0-1676CF" alt="Jittor 2.0"></a>
 </p>
 
 **Yuyan Zhang**<sup>1</sup>,

@@ -13,8 +13,6 @@ python -m pip install -r rebind_jittor/requirements.txt
 python rebind_jittor/evaluate.py --device cuda
 ```
 
-Expected `mc_iou` on sequences 12–15 (596 frames) is `0.5963`.
-
 ## Train the adapters
 
 Fine-tune MEA and SQA on sequences 1–11 from the released checkpoint. Mask2Former and DINOv3 stay frozen.
