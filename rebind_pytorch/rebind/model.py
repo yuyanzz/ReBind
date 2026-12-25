@@ -76,8 +76,15 @@ class ReBind(nn.Module):
         )
 
     @classmethod
-    def from_checkpoint(cls, checkpoint: str | Path) -> "ReBind":
+    def from_checkpoint(
+        cls, checkpoint: str | Path, *, dataset: str | None = None, fold: int | None = None,
+    ) -> "ReBind":
         payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if dataset is not None:
+            if payload.get("dataset", dataset) != dataset or payload.get("fold") != fold:
+                raise ValueError(f"{checkpoint}: incompatible dataset or fold")
+            if dataset == "endovis2017" and (fold is None or payload.get("selection") != "ema"):
+                raise ValueError(f"{checkpoint}: expected an EndoVis2017 EMA checkpoint")
         config = ReBindConfig.from_dict(payload["config"])
         config_path = Path(__file__).resolve().parents[1] / "configs" / "backbones.json"
         backbone_configs = json.loads(config_path.read_text())

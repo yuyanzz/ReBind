@@ -4,7 +4,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/AAAI-2027-7253a2" alt="AAAI 2027">
-  <a href="https://drive.google.com/file/d/10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy/view?usp=sharing"><img src="https://img.shields.io/badge/Google%20Drive-Checkpoint-4285F4" alt="Download checkpoint"></a>
+  <a href="#1-endovis-checkpoints"><img src="https://img.shields.io/badge/Google%20Drive-Checkpoints-4285F4" alt="Download checkpoints"></a>
   <img src="https://img.shields.io/badge/Python-3.12-blue" alt="Python 3.12">
   <img src="https://img.shields.io/badge/PyTorch-2.12-ee4c2c" alt="PyTorch 2.12">
   <a href="rebind_jittor/"><img src="https://img.shields.io/badge/Jittor-2.0-1676CF" alt="Jittor 2.0"></a>
@@ -31,7 +31,7 @@
 ## 📢 News & Updates
 
 - ReBind now supports [Jittor (计图)](rebind_jittor/).
-- **AAAI 2027** · ReBind was accepted at AAAI 2027. The EndoVis2018 checkpoint is available for inference and evaluation. [Download weights](https://drive.google.com/file/d/10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy/view?usp=sharing)
+- **AAAI 2027** · ReBind was accepted at AAAI 2027. [Download EndoVis2017 and EndoVis2018 checkpoints](#1-endovis-checkpoints).
 
 ---
 
@@ -51,47 +51,54 @@ A surgical segmentation model can outline an instrument accurately and still pre
 
 | Benchmark | Protocol | Challenge IoU ↑ | IoU ↑ | mcIoU ↑ |
 |---|---|---:|---:|---:|
-| EndoVis2017 | Four-fold cross-validation | 72.9 ± 0.4 | 71.5 ± 0.5 | 64.2 ± 0.7 |
-| EndoVis2018 | Official 11/4 sequence split | 83.0 ± 0.3 | 84.3 ± 0.2 | 59.6 ± 0.5 |
+| EndoVis2017 | Four-fold cross-validation | 75.2 | 70.8 | 63.8 |
+| EndoVis2018 | Official 11/4 sequence split | 84.3 | 83.3 | 59.6 |
 
 ---
 
 ## 🛠️ Installation
 
-From the repository root, create an environment with Python 3.12. The checkpoint was verified with PyTorch 2.12.1, torchvision 0.27.1, and CUDA 13.0 on an RTX 4090. Training requires a CUDA GPU. [PyTorch installation guide](https://pytorch.org/get-started/locally/)
+From the repository root, create an environment with Python 3.12. The EndoVis2018 checkpoint was verified with PyTorch 2.12.1, torchvision 0.27.1, and CUDA 13.0 on an RTX 4090. Training requires a CUDA GPU. [PyTorch installation guide](https://pytorch.org/get-started/locally/)
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130
-python -m pip install -r requirements.txt
+python -m pip install -r rebind_pytorch/requirements.txt
 ```
 
 ---
 
 ## 📦 Pretrained Weights
 
-### 1. EndoVis2018 Checkpoint
+### 1. EndoVis Checkpoints
 
-| Base model | Frozen encoder | Input | mcIoU | Download |
-|---|---|---:|---:|---|
-| Mask2Former Swin-S | DINOv3 ViT-S/16 | 512 × 512 | **59.63** | [Google Drive](https://drive.google.com/file/d/10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy/view?usp=sharing) |
-
-Save the file as `checkpoints/rebind-endovis2018.pt`.
+| Dataset | Base model | Frozen encoder | mcIoU | Download |
+|---|---|---|---:|---|
+| EndoVis2017 | Mask2Former Swin-S | DINOv3 ViT-S/16 | **63.84** | [Google Drive · 4 folds](https://drive.google.com/file/d/1C50D0CYNt3tXtZkRaAHCXwOQmA8yknOe/view?usp=drive_link) |
+| EndoVis2018 | Mask2Former Swin-S | DINOv3 ViT-S/16 | **59.63** | [Google Drive](https://drive.google.com/file/d/10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy/view?usp=sharing) |
 
 ```bash
 mkdir -p checkpoints
 python -m pip install gdown
+
+gdown 'https://drive.google.com/uc?id=1C50D0CYNt3tXtZkRaAHCXwOQmA8yknOe' \
+  -O checkpoints/rebind-endovis2017.zip
+unzip checkpoints/rebind-endovis2017.zip -d checkpoints/
+
 gdown 'https://drive.google.com/uc?id=10r9u4058gXjpMfS5ad4Y_WWjVeRwNXMy' \
   -O checkpoints/rebind-endovis2018.pt
-shasum -a 256 checkpoints/rebind-endovis2018.pt
 ```
 
-Expected SHA‑256
+<details>
+<summary>SHA-256 checksums</summary>
 
 ```text
-4acb5fdd512e6f045c32c2631a776d1fe3059b9c52b19a4887e0fe62caba5fcf
+751b4b664e4bf970a21dab12d8e0813f690eeb3de189b9bf8cd78e53b0c90462  rebind-endovis2017.zip
+4acb5fdd512e6f045c32c2631a776d1fe3059b9c52b19a4887e0fe62caba5fcf  rebind-endovis2018.pt
 ```
+
+</details>
 
 ### 2. Initialization for Training
 
@@ -113,6 +120,10 @@ Download the datasets from Grand Challenge and organize the RGB frames and instr
 ```text
 rebind/
 ├── checkpoints/
+│   ├── rebind-endovis2017/
+│   │   ├── fold0/best.pt
+│   │   ├── ...
+│   │   └── fold3/best.pt
 │   └── rebind-endovis2018.pt
 ├── models/
 │   ├── mask2former/
@@ -136,8 +147,8 @@ rebind/
 
 Use the same frame stem for each RGB image and its mask. Mask values `0–7` encode background and the seven instrument classes.
 
-- **EndoVis2017** uses sequences 1–8 for four-fold cross-validation.
-- **EndoVis2018** preserves the official split. In the layout above, place the 11 training sequences (1,639 frames) in directories 1–11 and the four validation sequences (596 frames) in directories 12–15.
+- **EndoVis2017** uses eight sequences of 225 frames. The held-out pairs are (1, 3), (2, 5), (4, 8) and (6, 7). To convert the original left frames and instrument masks, run `python rebind_pytorch/prepare_endovis2017.py --input path/to/training` from the repository root. The input directory should contain `instrument_dataset_1` through `instrument_dataset_8`.
+- **EndoVis2018** uses 1,639 training and 596 validation frames. Map original sequence IDs `1, 3, 4, 6, 7, 10, 11, 12, 13, 14, 16` to folders 1–11 and `2, 5, 9, 15` to folders 12–15, in that order. Save RGB frames as JPEG with Pillow (`quality=100, subsampling=2`) and keep the masks as PNG.
 
 ---
 
@@ -146,7 +157,7 @@ Use the same frame stem for each RGB image and its mask. Mask values `0–7` enc
 Pass a single image or a folder of `.jpg`, `.jpeg`, or `.png` frames. The script writes `<frame>_labels.png` at the original frame size.
 
 ```bash
-python inference.py \
+python rebind_pytorch/inference.py \
   --input frames/ \
   --output-dir predictions/ \
   --checkpoint checkpoints/rebind-endovis2018.pt
@@ -159,6 +170,8 @@ The script uses CUDA when available. Set `--device cpu` to run on the CPU. The P
 | Class | Background | Bipolar forceps | Prograsp forceps | Large needle driver | Monopolar curved scissors | Ultrasound probe | Suction instrument | Clip applier |
 
 ### Python API
+
+Run with `PYTHONPATH=rebind_pytorch` from the repository root.
 
 ```python
 import torch
@@ -177,51 +190,42 @@ Pass RGB tensors with values in `[0, 1]` to the model. The CLI uses the same mod
 
 ---
 
-## 🧪 Evaluation
+## 🏋️ Training
 
-Run this snippet from the repository root with EndoVis2018 organized under `data/endovis2018/`. The evaluator runs on all 596 validation frames in FP32 at 512 × 512, using a shared foreground score threshold of 0.5 and class-agnostic mask NMS at IoU 0.5. It reports global IoU, image mIoU, Challenge IoU, mcIoU, and the per-class values.
+Run from the repository root with the pretrained weights and data above.
 
 ```bash
-python - <<'PY'
-import json
+python rebind_pytorch/train.py --dataset endovis2017 \
+  --data-root data/endovis2017 --output-dir runs/endovis2017 \
+  --mask2former-model models/mask2former --foundation-model models/dinov3
 
-import torch
-from rebind import ReBind
-from rebind.runtime import make_loaders, seed_everything
-from train import validate
-
-seed_everything(2026)
-device = torch.device("cuda")
-model = ReBind.from_checkpoint("checkpoints/rebind-endovis2018.pt").to(device)
-_, loader, _, _ = make_loaders(
-    data_root="data/endovis2018", image_size=(512, 512), batch_size=1,
-    val_batch_size=1, num_workers=4, seed=2026, train=False,
-)
-print(json.dumps(validate(model, loader, device), indent=2))
-PY
+python rebind_pytorch/train.py --dataset endovis2018 \
+  --data-root data/endovis2018 --output-dir runs/endovis2018 \
+  --mask2former-model models/mask2former --foundation-model models/dinov3
 ```
+
+We use AdamW with batch size 8. [Training configs](rebind_pytorch/configs/)
+
+- **EndoVis2017** trains each fold for 30 epochs and saves the EMA checkpoint with the highest held-out frame-averaged mcIoU. Use `--fold 0` to train a single fold.
+- **EndoVis2018** runs for 13 epochs, matching the release run length. Each epoch evaluates the student and EMA and saves the best model by validation mcIoU.
+
+Add `--resume-run` to continue from `last.pt`. Each run logs the learning rates and validation metrics in `epochNN.json`.
 
 ---
 
-## 🏋️ Training
-
-Start from the ADE20K segmenter and frozen DINOv3 encoder. Set `--data-root` to your organized EndoVis2018 directory.
+## 🧪 Evaluation
 
 ```bash
-python train.py \
-  --data-root data/endovis2018 \
-  --mask2former-model models/mask2former --foundation-model models/dinov3 \
-  --output-dir runs/endovis2018
+python rebind_pytorch/evaluate.py --dataset endovis2017 \
+  --data-root data/endovis2017 --checkpoint checkpoints/rebind-endovis2017
+
+python rebind_pytorch/evaluate.py --dataset endovis2018 \
+  --data-root data/endovis2018 --checkpoint checkpoints/rebind-endovis2018.pt
 ```
 
-| Argument | Purpose |
-|---|---|
-| `--config` | Training configuration. Defaults to `configs/endovis2018.json`. |
-| `--batch-size` | Defaults to 8. A batch of 4 uses two gradient accumulation steps. |
-| `--output-dir` | Stores the best `rebind-endovis2018.pt` and the latest `last.pt`. |
-| `--resume-run` | Continue from `last.pt` with the same prepared data, initialization paths, and settings. |
+For locally trained models, set `--checkpoint` to `runs/endovis2017` or `runs/endovis2018/rebind-endovis2018.pt`. Add `--output metrics.json` to save the scores.
 
-The default run uses AdamW and a 60-epoch cosine schedule.
+Both evaluations use FP32 at 512 × 512 with fixed foreground and mask NMS thresholds of 0.5. EndoVis2017 pools intersections and unions across all four folds per class before averaging the seven IoUs. EndoVis2018 averages each class over frames with nonempty union, then averages the seven classes.
 
 ---
 

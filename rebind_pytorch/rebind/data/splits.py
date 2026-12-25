@@ -1,34 +1,34 @@
-"""EndoVis 2018 dataset utilities.
-
-Train: instrument_dataset_1..11 (train.zip, 11 sequences, 1639 frames)
-Val:   instrument_dataset_12..15 (val.zip, 4 sequences, 596 frames)
-"""
+"""Sequence-disjoint EndoVis splits."""
 
 from pathlib import Path
-from typing import List, Tuple
-
-TRAIN_DATASETS = list(range(1, 12))
-VAL_DATASETS = list(range(12, 16))
 
 
-def get_train_val_split(data_root: str, mask_type: str = 'TypeSegmentation') -> Tuple[List, List]:
-    data_root = Path(data_root)
-    train_files, val_files = [], []
+FOLDS_2017 = ((1, 3), (2, 5), (4, 8), (6, 7))
 
-    for dataset_id in TRAIN_DATASETS + VAL_DATASETS:
-        ds_name = f'instrument_dataset_{dataset_id}'
-        img_dir = data_root / ds_name / 'images'
-        lbl_dir = data_root / ds_name / mask_type
-        if not img_dir.exists():
+
+def get_train_val_split(
+    data_root: str, mask_type: str = "TypeSegmentation", *,
+    fold: int | None = None, validation_only: bool = False,
+) -> tuple[list[dict], list[dict]]:
+    if fold is None:
+        sequences, held_out, frames = range(1, 16), range(12, 16), 149
+    elif fold in range(len(FOLDS_2017)):
+        sequences, held_out, frames = range(1, 9), FOLDS_2017[fold], 225
+    else:
+        raise ValueError(f"Invalid EndoVis2017 fold: {fold}")
+
+    train, val = [], []
+    for seq in sequences:
+        if validation_only and seq not in held_out:
             continue
-        files = []
-        for img_path in sorted(img_dir.glob('*.jpg')):
-            lbl_path = lbl_dir / (img_path.stem + '.png')
-            if lbl_path.exists():
-                files.append({'image': str(img_path), 'label': str(lbl_path)})
-        if dataset_id in VAL_DATASETS:
-            val_files.extend(files)
-        else:
-            train_files.extend(files)
-
-    return train_files, val_files
+        path = Path(data_root) / f"instrument_dataset_{seq}"
+        images = sorted((path / "images").glob("*.jpg"))
+        if len(images) != frames:
+            raise ValueError(f"{path}: expected {frames} JPEG frames, found {len(images)}")
+        records = val if seq in held_out else train
+        for image in images:
+            label = path / mask_type / (image.stem + ".png")
+            if not label.is_file():
+                raise FileNotFoundError(label)
+            records.append({"image": str(image), "label": str(label)})
+    return train, val

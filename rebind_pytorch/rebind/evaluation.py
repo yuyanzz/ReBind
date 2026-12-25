@@ -118,3 +118,21 @@ class SegmentationMetrics:
             "class_ious": self.class_ious,
             "val_gt_classes": set(gt_classes),
         }
+
+
+@torch.inference_mode()
+def accumulate(model, loader, device, metrics):
+    model.eval()
+    seen = 0
+    for batch in loader:
+        output = model(batch["image"].to(device, non_blocking=True))
+        for i, label in enumerate(batch["label"]):
+            prediction = predict_instance_label(
+                output["class_queries_logits"][i], output["masks_queries_logits"][i],
+                label.shape, object_threshold=0.5, iou_threshold=0.5,
+            )
+            metrics.update(prediction, label)
+            seen += 1
+    if seen != len(loader.dataset):
+        raise ValueError(f"Evaluated {seen} of {len(loader.dataset)} frames")
+    return seen

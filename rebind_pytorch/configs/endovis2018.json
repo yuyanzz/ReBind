@@ -49,7 +49,8 @@
     ]
   },
   "training": {
-    "epochs": 60,
+    "epochs": 13,
+    "cosine_period": 60,
     "batch_size": 8,
     "val_batch_size": 1,
     "num_workers": 4,

@@ -34,11 +34,14 @@ def make_loaders(
     num_workers: int,
     seed: int,
     train: bool,
+    fold: int | None = None,
     mask_type: str = "TypeSegmentation",
     copy_paste: bool = True,
     copy_paste_prob: float = 0.35,
 ) -> tuple[DataLoader | None, DataLoader, list[dict], list[dict]]:
-    train_files, val_files = get_train_val_split(data_root, mask_type)
+    train_files, val_files = get_train_val_split(
+        data_root, mask_type, fold=fold, validation_only=not train,
+    )
     generator = torch.Generator().manual_seed(seed)
     loader_kwargs = dict(
         num_workers=num_workers,
@@ -89,6 +92,7 @@ def compact_metrics(metrics: dict) -> dict:
         "image_miou": float(metrics["image_miou"]),
         "ch_iou": float(metrics["ch_iou"]),
         "per_class": {
-            str(key): float(value) for key, value in metrics["per_class"].items()
+            str(key): float(value) if np.isfinite(value) else None
+            for key, value in metrics["per_class"].items()
         },
     }
